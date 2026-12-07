@@ -13,7 +13,7 @@ export function getSql(): Sql {
   return cache;
 }
 
-/** Quantos envios este IP (hash) fez nos últimos 10 minutos. Registra o envio atual. */
+/** Quantos envios este IP (hash) fez nos últimos 10 minutos, sem contar o atual (que é registrado aqui). */
 export async function contarEnvios(sql: Sql, ipHash: string): Promise<number> {
   const rows = (await sql`
     with novo as (insert into rate_limit (ip_hash) values (${ipHash}) returning 1)
