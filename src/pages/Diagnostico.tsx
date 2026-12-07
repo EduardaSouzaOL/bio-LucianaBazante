@@ -69,6 +69,7 @@ export function Diagnostico() {
   const [aviso, setAviso] = useState("");
   const [enviando, setEnviando] = useState(false);
   const hp = useRef<HTMLInputElement>(null);
+  const enviandoRef = useRef(false);
 
   const lista = useMemo(() => perguntas.filter((p) => !(p.someNoPf && r.pf)).map((p) => resolver(p, !!r.pf)), [r.pf]);
   const total = lista.length;
@@ -93,6 +94,8 @@ export function Diagnostico() {
   };
 
   async function enviar() {
+    if (enviandoRef.current) return; // evita envio duplo (Enter + clique)
+    enviandoRef.current = true;
     setEnviando(true);
     setAviso("");
     const c = contexto();
@@ -108,7 +111,7 @@ export function Diagnostico() {
       origem: c.origem,
       dispositivo: c.dispositivo,
       _hp: hp.current?.value ?? "",
-      _elapsed: inicio ? Date.now() - inicio : 0,
+      _elapsed: inicio ? Date.now() - inicio : null, // sem início conhecido, o servidor não aplica o tempo mínimo
     };
     try {
       const resp = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
@@ -129,6 +132,7 @@ export function Diagnostico() {
       navegar("/obrigado");
     } catch (e) {
       setAviso(e instanceof Error ? e.message : erros.envio);
+      enviandoRef.current = false;
       setEnviando(false);
     }
   }
@@ -176,7 +180,12 @@ export function Diagnostico() {
         <form key={atual.chave + (r.pf ? "-pf" : "")} className="entra" noValidate onSubmit={(e) => { e.preventDefault(); avancar(); }}>
           <TituloFocado texto={atual.titulo} chave={atual.chave} foco={atual.tipo === "multi" || atual.tipo === "unica"} />
           {atual.dica && <p className="mb-4.5 mt-0 text-sm text-white/75">{atual.dica}</p>}
-          <Campos p={atual} r={r} mudar={mudar} setTocado={setTocado} setAviso={setAviso} />
+          <Campos p={atual} r={r} mudar={mudar} setTocado={setTocado} setAviso={setAviso} virouPf={() => {
+            // Escolheu "Sou pessoa física" no porte: as perguntas 3 a 5 mudam de opções, então volta para a 3.
+            setR((v) => ({ ...v, pf: true, porte: PORTE_PF, cargo: "", problema: undefined, formato: undefined, ocasiao: undefined }));
+            irPara(perguntas.findIndex((p) => p.chave === "problema"));
+            setAviso(diag.virouPf);
+          }} />
           {atual.tipo === "contato" && (
             <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
               <label>{diag.honeypot}<input ref={hp} tabIndex={-1} autoComplete="off" name="_hp" /></label>
@@ -216,9 +225,10 @@ interface CamposProps {
   mudar: (v: Partial<Respostas>) => void;
   setTocado: (v: boolean) => void;
   setAviso: (v: string) => void;
+  virouPf?: () => void;
 }
 
-function Campos({ p, r, mudar, setTocado, setAviso }: CamposProps) {
+function Campos({ p, r, mudar, setTocado, setAviso, virouPf }: CamposProps) {
   const rotulo = "mb-1.5 mt-3.5 block text-sm font-medium";
   const blur = () => setTocado(true);
 
@@ -257,7 +267,7 @@ function Campos({ p, r, mudar, setTocado, setAviso }: CamposProps) {
     );
 
   if (p.tipo === "multi" || p.tipo === "unica")
-    return <Opcoes p={p} r={r} mudar={mudar} setTocado={setTocado} setAviso={setAviso} />;
+    return <Opcoes p={p} r={r} mudar={mudar} setTocado={setTocado} setAviso={setAviso} virouPf={virouPf} />;
 
   // contato
   const canal = r.canal ?? "whatsapp";
@@ -288,13 +298,17 @@ function Campos({ p, r, mudar, setTocado, setAviso }: CamposProps) {
   );
 }
 
-function Opcoes({ p, r, mudar, setTocado, setAviso }: CamposProps) {
+function Opcoes({ p, r, mudar, setTocado, setAviso, virouPf }: CamposProps) {
   const opcoes = p.opcoes ?? [];
   if (p.tipo === "unica") {
     const chave = p.chave as "ocasiao" | "porte";
     return (
       <RadioGrupo rotuloAria={p.titulo} valores={opcoes} rotulos={opcoes} atual={r[chave]}
-        escolher={(v) => { setTocado(true); mudar({ [chave]: v, ...(chave === "porte" ? { pf: v === PORTE_PF } : {}) }); }} />
+        escolher={(v) => {
+          if (chave === "porte" && v === PORTE_PF && !r.pf && virouPf) return virouPf();
+          setTocado(true);
+          mudar({ [chave]: v });
+        }} />
     );
   }
   const chave = p.chave as "problema" | "formato";

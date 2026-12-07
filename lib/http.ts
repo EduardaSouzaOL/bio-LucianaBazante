@@ -22,12 +22,17 @@ export async function lerCorpo(req: Req, limite = 16_000): Promise<unknown> {
   if (req.body !== undefined && req.body !== null && typeof req.body !== "string") return req.body;
   let texto = typeof req.body === "string" ? req.body : "";
   if (!texto) {
+    const partes: Buffer[] = [];
+    let bytes = 0;
     for await (const pedaco of req) {
-      texto += pedaco;
-      if (texto.length > limite) throw new Error("corpo grande demais");
+      const b = Buffer.isBuffer(pedaco) ? pedaco : Buffer.from(pedaco);
+      bytes += b.length;
+      if (bytes > limite) throw new Error("corpo grande demais");
+      partes.push(b);
     }
+    texto = Buffer.concat(partes).toString("utf8"); // junta antes de decodificar: não quebra acentos
   }
-  if (texto.length > limite) throw new Error("corpo grande demais");
+  if (Buffer.byteLength(texto) > limite) throw new Error("corpo grande demais");
   return texto ? JSON.parse(texto) : {};
 }
 

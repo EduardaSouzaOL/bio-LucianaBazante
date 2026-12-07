@@ -25,6 +25,7 @@ export async function contarEnvios(sql: Sql, ipHash: string): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
+/** Próximo número do mês. Se a gravação do lead falhar depois, o número fica sem uso (lacuna aceita). */
 export async function proximoProtocolo(sql: Sql, aamm: string): Promise<number> {
   const rows = (await sql`
     insert into protocolo_seq (mes, ultimo) values (${aamm}, 1)

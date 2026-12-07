@@ -9,7 +9,8 @@ export default async function handler(req: Req, res: Res) {
     return json(res, 405, { erro: "Método não permitido" });
   }
   const url = new URL(req.url ?? "/", "http://x");
-  const token = url.searchParams.get("token") ?? (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "");
+  // Preferir o cabeçalho Authorization (não fica em logs); ?token= é aceito para abrir direto no navegador.
+  const token = (req.headers.authorization ?? "").replace(/^Bearer\s+/i, "") || url.searchParams.get("token") || "";
   if (!tokenValido(token, process.env.ADMIN_TOKEN)) return json(res, 401, { erro: "Não autorizado" });
 
   const rows = (await getSql()`

@@ -2,6 +2,7 @@ import { ipDe, json, lerCorpo, origemPermitida, type Req, type Res } from "../li
 import { hashIp, processarLead } from "../lib/lead.js";
 import { contarEnvios, getSql, inserirLead, marcarEmailEnviado, proximoProtocolo } from "../lib/db.js";
 import { enviarResend, montarEnvio } from "../lib/email.js";
+import { erros } from "../src/content.js";
 
 export default async function handler(req: Req, res: Res) {
   if (req.method !== "POST") {
@@ -17,7 +18,13 @@ export default async function handler(req: Req, res: Res) {
     return json(res, 400, { erro: "Corpo inválido" });
   }
 
-  const sql = getSql();
+  let sql: ReturnType<typeof getSql>;
+  try {
+    sql = getSql();
+  } catch (err) {
+    console.error("Banco não configurado", err);
+    return json(res, 500, { erro: erros.envio });
+  }
   const sal = process.env.RATE_LIMIT_SALT || process.env.ADMIN_TOKEN || "lb";
   const r = await processarLead(corpo, hashIp(ipDe(req), sal), {
     contarEnvios: (h) => contarEnvios(sql, h),

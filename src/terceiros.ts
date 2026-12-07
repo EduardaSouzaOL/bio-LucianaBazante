@@ -10,10 +10,12 @@ export type Escolha = "aceito" | "recusado" | null;
 
 export function escolhaCookies(): Escolha {
   try {
-    return (localStorage.getItem(CHAVE) as Escolha) ?? null;
+    const v = localStorage.getItem(CHAVE) as Escolha;
+    if (v) return v;
   } catch {
-    return ler<Escolha>(CHAVE, null);
+    /* sem localStorage */
   }
+  return ler<Escolha>(CHAVE, null);
 }
 
 export function salvarEscolha(e: Exclude<Escolha, null>): void {

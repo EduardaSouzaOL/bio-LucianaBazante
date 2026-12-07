@@ -2,6 +2,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import { neon } from "@neondatabase/serverless";
 
+try {
+  process.loadEnvFile?.(".env"); // Node 20.12+/21.7+; sem .env, segue com o ambiente
+} catch {
+  /* sem .env */
+}
 const url = process.env.DATABASE_URL;
 if (!url) {
   console.error("Defina DATABASE_URL (copie do painel da Vercel ou rode `vercel env pull .env`).");
