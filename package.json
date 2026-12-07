@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "migrate": "node scripts/migrate.mjs",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.mjs",
     "size": "node scripts/bundle-size.mjs"
   },
   "dependencies": {

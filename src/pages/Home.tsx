@@ -54,7 +54,7 @@ export function Home() {
 
         <button className="btn btn-prim flex-col gap-0.5 p-4.5" onClick={() => { registrar("clicou_cta_diagnostico"); navegar("/diagnostico"); }}>
           {home.cta}
-          <small className="font-sans text-[13px] font-medium opacity-95">{home.ctaSub}</small>
+          <small className="font-sans text-[13px] font-medium">{home.ctaSub}</small>
         </button>
 
         <div className="my-4 grid gap-2.5">
