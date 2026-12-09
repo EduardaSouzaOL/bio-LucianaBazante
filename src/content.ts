@@ -210,6 +210,7 @@ export const diag = {
   consentimento:
     "Autorizo a Líder Biz a usar estes dados para entrar em contato comigo sobre esta solicitação.",
   honeypot: "Não preencha este campo",
+  virouPf: "Como é para você, ajustamos as próximas perguntas para mentoria individual.",
 };
 
 export const erros = {

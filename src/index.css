@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Tokens do Brand Book Líder Biz (seção 4 da spec). Nenhuma cor fora desta paleta. */
+@theme {
+  --color-navy: #051123;
+  --color-branco: #ffffff;
+  --color-dourado: #deac6c;
+  --color-amarelo: #fdd14a;
+  --color-magenta: #e6105d;
+  --color-slate: #2d3c52;
+  --color-grafite: #20252d;
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+}
+
+@layer base {
+  html { background: var(--color-navy); color: var(--color-branco); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: clip;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  :focus-visible { outline: 2px solid var(--color-amarelo); outline-offset: 3px; border-radius: 6px; }
+  input, textarea, button { font: inherit; }
+  ::placeholder { color: rgb(255 255 255 / 0.62); }
+}
+
+@layer components {
+  .rotulo { font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border-radius: var(--radius-lg); font-family: var(--font-display); font-weight: 700; font-size: 16px; padding: 14px 18px; text-align: center; text-decoration: none; cursor: pointer; border: 0; }
+  .btn-prim { background: var(--color-magenta); color: #fff; }
+  .btn-prim:hover { filter: brightness(1.08); }
+  .btn-sec { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 0.55); }
+  .btn-sec:hover { border-color: rgb(255 255 255 / 0.8); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; filter: none; }
+  .campo { width: 100%; font-size: 16px; color: #fff; background: var(--color-grafite); border: 1px solid rgb(255 255 255 / 0.4); border-radius: var(--radius-md); padding: 14px; min-height: 50px; }
+  .opcao { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; min-height: 50px; text-align: left; color: #fff; font-size: 15px; background: var(--color-slate); border: 1px solid rgb(255 255 255 / 0.18); border-radius: var(--radius-md); cursor: pointer; }
+  .opcao[aria-checked="true"] { border-color: var(--color-amarelo); }
+  .marca-check { flex: none; width: 20px; height: 20px; border: 1.5px solid rgb(255 255 255 / 0.74); border-radius: 6px; display: grid; place-items: center; }
+  .opcao[aria-checked="true"] .marca-check { background: var(--color-amarelo); border-color: var(--color-amarelo); }
+  .opcao[aria-checked="true"] .marca-check::after { content: ""; width: 5px; height: 10px; border: solid var(--color-navy); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+  .opcao[role="radio"] .marca-check { border-radius: 50%; }
+  .opcao[role="radio"][aria-checked="true"] .marca-check::after { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--color-navy); transform: none; }
+  .erro:not(:empty)::before { content: "! "; font-weight: 700; }
+  .entra { animation: entra .2s ease both; }
+}
+
+@keyframes entra { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
